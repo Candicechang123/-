@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candice 的小工具</title>
+<meta name="description" content="私底下做的幾個小工具：旅遊行程、刷卡記帳、二手追蹤、羽球空場通知。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F3EE;
+    --card: #FFFFFF;
+    --ink: #2B2724;
+    --sub: #7A716A;
+    --line: #E6DFD5;
+    --chip: #F1ECE4;
+    --accent: #C8553D;
+    --jeju: #2563EB;
+    --jp: #B8862F;
+    --threads: #7C3AED;
+    --badminton: #0F8A5F;
+    --shadow: 0 6px 24px rgba(60, 45, 30, .07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1B1917; --card: #262320; --ink: #F1ECE6; --sub: #A79E95;
+      --line: #3A3530; --chip: #322E2A; --accent: #E37A61;
+      --jeju: #7AA2F7; --jp: #E0B25E; --threads: #B49AF5; --badminton: #4CC79A;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.7; font-size: 16px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 20px 80px; }
+  header { margin-bottom: 40px; }
+  header .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .08em; font-size: 13px; }
+  header h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 900; line-height: 1.25; margin: 6px 0 12px; }
+  header p { color: var(--sub); max-width: 620px; }
+
+  nav.index { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  nav.index a {
+    text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  }
+  nav.index a:hover { border-color: var(--ink); }
+
+  .tool {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: var(--shadow); padding: 28px; margin-bottom: 28px;
+    display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: start;
+    scroll-margin-top: 20px;
+  }
+  .tool .tag {
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px;
+    border-radius: 999px; color: #fff; background: var(--c); margin-bottom: 10px;
+  }
+  .tool h2 { font-size: 24px; font-weight: 900; line-height: 1.35; }
+  .tool .what { color: var(--sub); margin: 6px 0 18px; }
+  .tool h3 { font-size: 14px; font-weight: 700; color: var(--c); margin: 18px 0 6px; }
+  .tool ul { padding-left: 1.2em; }
+  .tool li { margin: 2px 0; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .stack span { background: var(--chip); border-radius: 6px; padding: 1px 8px; font-size: 13px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .links a {
+    text-decoration: none; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 10px;
+    border: 1.5px solid var(--c); color: var(--c);
+  }
+  .links a.primary { background: var(--c); color: #fff; }
+  .links .note { font-size: 13px; color: var(--sub); align-self: center; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+  .flow .step {
+    background: var(--chip); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 12px; font-size: 14px; font-weight: 500;
+  }
+  .flow .arrow { color: var(--sub); font-size: 14px; }
+
+  .shot { display: flex; flex-direction: column; gap: 10px; }
+  .phone {
+    border: 8px solid #1F1C1A; border-radius: 28px; overflow: hidden; background: #000;
+    aspect-ratio: 390 / 600;
+  }
+  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .chat {
+    border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .chat img { width: 100%; display: block; }
+  .shot figcaption { font-size: 12px; color: var(--sub); text-align: center; }
+  .placeholder {
+    border: 2px dashed var(--line); border-radius: 20px; aspect-ratio: 390 / 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: var(--sub); font-size: 14px; padding: 20px; gap: 6px;
+  }
+  .placeholder b { color: var(--ink); }
+
+  footer { color: var(--sub); font-size: 13px; text-align: center; margin-top: 40px; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 36px 16px 60px; }
+    .tool { grid-template-columns: 1fr; padding: 22px 18px; gap: 20px; }
+    .shot { max-width: 280px; margin: 0 auto; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">SIDE PROJECTS</div>
+    <h1>Candice 的小工具</h1>
+    <p>這裡放的是我私底下陸續做的小工具，起因都很生活：出國想排順路的行程、在日本刷卡怕超過回饋上限、想撿便宜的二手電子閱讀器，還有運動中心的羽球場，要一館一館點進去看才知道有沒有空。</p>
+    <nav class="index">
+      <a href="#jeju">Jeju All-Pass</a>
+      <a href="#jpcard">日本刷卡帳</a>
+      <a href="#threads">Threads 二手追蹤</a>
+      <a href="#badminton">羽球空場追蹤</a>
+    </nav>
+  </header>
+
+  <!-- 1. Jeju -->
+  <section class="tool" id="jeju" style="--c: var(--jeju)">
+    <div>
+      <span class="tag">旅遊 · Web App · 2026.09</span>
+      <h2>Jeju All-Pass 行程地圖</h2>
+      <p class="what">2026 年 11 月要去濟州自駕，All-Pass 能用的景點有 192 個，全部列在 Excel 裡，根本看不出哪些在同一區。所以我把它們通通標到地圖上，順便做成可以跟朋友一起編輯的行程表。</p>
+
+      <h3>可以做什麼</h3>
+      <ul>
+        <li>地圖上可以只看「必去」「免費」「折扣」或「非 Pass」的景點</li>
+        <li>景點加進行程後，拖曳就能排順序</li>
+        <li>清單裡沒有的店，輸入韓文店名或地址就能用 Kakao 搜到位置，直接加進地圖</li>
+        <li>每個景點都有 Naver、Kakao 和 Google 地圖的按鈕，開車前點一下就能導航</li>
+        <li>行程存在雲端，朋友打開同一個連結就能一起改，不用再互傳截圖</li>
+      </ul>
+
+      <h3>技術</h3>
+      <div class="stack"><span>HTML / JS</span><span>Leaflet</span><span>Kakao Maps API</span><span>Firebase Realtime DB</span><span>Firebase Hosting</span></div>
+
+      <div class="links">
+        <a class="primary" href="https://lunar-box-480604-h7.web.app" target="_blank" rel="noopener">開啟 App</a>
+        <a href="https://github.com/Candicechang123/jeju-allpass-map" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <figure class="shot">
+      <div class="phone"><img src="img/jeju-mobile.png" alt="Jeju All-Pass 手機畫面：地圖上的景點標記與景點清單" loading="lazy"></div>
+      <figcaption>手機版：上方地圖、下方景點清單</figcaption>
+    </figure>
+  </section>
+
+  <!-- 2. JP card -->
+  <section class="tool" id="jpcard" style="--c: var(--jp)">
+    <div>
+      <span class="tag">記帳 · Web App · 2026.12</span>
+      <h2>Quokka 日本刷卡帳</h2>
+      <p class="what">每張信用卡在日本的回饋上限和指定商店都不一樣，邊逛邊刷，很容易忘記哪張卡快刷到封頂了。這個小帳本會幫我記著每張卡刷了多少，還剩多少額度可以刷。</p>
+
+      <h3>可以做什麼</h3>
+      <ul>
+        <li>每張卡都看得到已刷金額，和離封頂還能刷多少，日圓、台幣都會換算</li>
+        <li>匯率每天自動更新</li>
+        <li>收到刷卡通知時直接貼上，就會解析成一筆紀錄，也可以手動記</li>
+        <li>搭配 iOS 捷徑自動化，把刷卡通知的文字帶進網址，就會自動記成一筆；捷徑會先確認人在日本才觸發</li>
+        <li>同一則通知 10 分鐘內不會重複記，金額很接近的也會先跳出來問我</li>
+        <li>「店家攻略」分頁整理了哪家店該刷哪張卡</li>
+        <li>可以加到 iPhone 主畫面，打開就像一般 App</li>
+      </ul>
+
+      <h3>技術</h3>
+      <div class="stack"><span>HTML / JS</span><span>Tailwind CSS</span><span>匯率 API</span><span>iOS 捷徑自動化</span><span>URL 參數入帳</span><span>GitHub Pages</span></div>
+
+      <div class="links">
+        <a class="primary" href="../jp-card/" target="_blank" rel="noopener">開啟 App</a>
+        <a href="https://github.com/Candicechang123/candicechang123.github.io/tree/main/jp-card" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <figure class="shot">
+      <div class="phone"><img src="img/jpcard-mobile.png" alt="日本刷卡帳手機畫面：今日匯率與各卡額度" loading="lazy"></div>
+      <figcaption>首頁：匯率與各卡剩餘額度</figcaption>
+    </figure>
+  </section>
+
+  <!-- 3. Threads -->
+  <section class="tool" id="threads" style="--c: var(--threads)">
+    <div>
+      <span class="tag">自動化 · 桌面工具 · 2026.10</span>
+      <h2>Threads 二手關鍵字追蹤</h2>
+      <p class="what">想撿二手的電子閱讀器，可是 Threads 上的貼文很快就被洗下去。所以我讓電腦每 30 分鐘幫我搜一次 Threads 和 FB 社團，先交給 Gemini 看看符不符合條件，符合的才會推到我的 LINE。</p>
+
+      <h3>運作流程</h3>
+      <div class="flow">
+        <span class="step">Windows 排程 每 30 分</span><span class="arrow">→</span>
+        <span class="step">搜尋 Threads／FB 社團</span><span class="arrow">→</span>
+        <span class="step">排除已售出、過期貼文</span><span class="arrow">→</span>
+        <span class="step">Gemini 判斷條件</span><span class="arrow">→</span>
+        <span class="step">LINE 推播</span>
+      </div>
+
+      <h3>做了哪些細節</h3>
+      <ul>
+        <li>關鍵字可以分組，每組有自己的排除字，也能寫給 AI 的判斷條件，例如「價格低於 3,000」</li>
+        <li>會點進貼文看作者的留言，有人說「已售出」就跳過</li>
+        <li>Gemini 免費額度一天大概只有 20 次，用完會自動換下一個模型</li>
+        <li>設定都在視窗介面裡，不用開黑底白字的終端機</li>
+      </ul>
+
+      <h3>技術</h3>
+      <div class="stack"><span>Python</span><span>Playwright</span><span>Gemini API</span><span>LINE Messaging API</span><span>tkinter</span></div>
+
+      <div class="links">
+        <span class="note">程式碼裡有我自己的金鑰，所以只放在電腦上，沒有公開</span>
+      </div>
+    </div>
+    <figure class="shot">
+      <div class="chat" data-shot><img src="img/threads-line.png" alt="Threads 追蹤工具推播到 LINE 的通知畫面" loading="lazy"></div>
+      <figcaption>LINE 收到的推播通知</figcaption>
+    </figure>
+  </section>
+
+  <!-- 4. Badminton -->
+  <section class="tool" id="badminton" style="--c: var(--badminton)">
+    <div>
+      <span class="tag">自動化 · 雲端排程 · 2026.10</span>
+      <h2>台北運動中心羽球空場追蹤</h2>
+      <p class="what">每天凌晨 12 點，它會自動去查我常去的幾間運動中心。只要想要的時段有空場，早上起床就能在 LINE 看到，不用再一館一館點進去找。</p>
+
+      <h3>運作流程</h3>
+      <div class="flow">
+        <span class="step">cron-job.org 每天 00:00</span><span class="arrow">→</span>
+        <span class="step">GitHub Actions</span><span class="arrow">→</span>
+        <span class="step">查詢各館預約 API</span><span class="arrow">→</span>
+        <span class="step">篩選想要的時段</span><span class="arrow">→</span>
+        <span class="step">LINE 推播</span>
+      </div>
+
+      <h3>可以做什麼</h3>
+      <ul>
+        <li>每日日報：列出指定場館、指定時段還有哪些空場</li>
+        <li>指定日期監看：只通知新出現的空場，同一個時段不會重複推</li>
+        <li>放在雲端跑，電腦關機也不影響</li>
+      </ul>
+
+      <h3>踩過的坑</h3>
+      <ul>
+        <li>GitHub 內建的排程常常延遲 2～3 小時，後來改用 cron-job.org 準時叫它起床</li>
+        <li>有些場館要登入，或有機器人驗證，這類就沒辦法追了</li>
+      </ul>
+
+      <h3>技術</h3>
+      <div class="stack"><span>Python</span><span>GitHub Actions</span><span>cron-job.org</span><span>LINE Messaging API</span></div>
+
+      <div class="links">
+        <span class="note">程式碼放在私人 repo，金鑰存在 GitHub Secrets</span>
+      </div>
+    </div>
+    <figure class="shot">
+      <div class="chat" data-shot><img src="img/badminton-line.png" alt="羽球空場追蹤推播到 LINE 的日報畫面" loading="lazy"></div>
+      <figcaption>LINE 收到的每日空場日報</figcaption>
+    </figure>
+  </section>
+
+  <footer>最後更新 2026.12</footer>
+</div>
+
+</body>
+</html>
